@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaPOS Dashboard</title>
+    <style>
+        :root {
+            --bg: #eef2f7;
+            --panel: #ffffff;
+            --panel-soft: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --line: #dbe3ef;
+            --accent: #0f766e;
+            --accent-strong: #115e59;
+            --accent-soft: #ccfbf1;
+            --danger: #dc2626;
+            --shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
+            --radius: 24px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(15, 118, 110, 0.09), transparent 24%),
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.08), transparent 24%),
+                linear-gradient(180deg, #f8fbff, var(--bg));
+        }
+
+        .layout {
+            width: min(1440px, calc(100% - 28px));
+            margin: 18px auto;
+            display: grid;
+            grid-template-columns: 260px 1fr 390px;
+            gap: 18px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid rgba(219, 227, 239, 0.9);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar {
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .brand {
+            padding: 18px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #0f766e, #1d4ed8);
+            color: white;
+        }
+
+        .brand small {
+            display: block;
+            opacity: 0.84;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 8px;
+        }
+
+        .brand h1 { margin: 0; font-size: 1.8rem; }
+        .brand p { margin: 8px 0 0; line-height: 1.6; font-size: 0.95rem; }
+
+        .nav-card, .shift-card, .search-wrap, .customer-wrap, .summary-card, .payment-card, .receipt-card {
+            padding: 18px;
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+        }
+
+        .nav-card h2, .shift-card h2, .receipt-card h3, .payment-card h3, .summary-card h3 {
+            margin: 0 0 14px;
+            font-size: 1rem;
+        }
+
+        .nav-list, .shift-grid, .main, .product-section, .cart-items {
+            display: grid;
+            gap: 12px;
+        }
+
+        .nav-item, .stat, .mini {
+            padding: 14px;
+            border-radius: 16px;
+            background: white;
+            border: 1px solid var(--line);
+        }
+
+        .nav-item { color: var(--muted); font-weight: 600; }
+        .nav-item.active {
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+            border-color: rgba(15, 118, 110, 0.18);
+        }
+
+        .stat span, .muted { color: var(--muted); }
+        .stat span { display: block; font-size: 0.85rem; margin-bottom: 6px; }
+        .stat strong { font-size: 1.15rem; }
+
+        .main { padding: 20px; gap: 18px; }
+
+        .topbar, .checkout-header, .product-meta, .cart-top, .cart-bottom, .summary-line, .receipt-line, .receipt-total {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .title-block h2 { margin: 0; font-size: 1.8rem; }
+        .title-block p { margin: 8px 0 0; color: var(--muted); }
+        .top-actions, .category-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+        .pill, .category-btn, .method-btn {
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: white;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .toolbar { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 16px; }
+        .customer-grid, .inline-grid, .payment-methods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .payment-methods { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+        .input, textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: white;
+            color: var(--text);
+            font-size: 0.98rem;
+        }
+
+        textarea {
+            min-height: 96px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .search-wrap label, .customer-wrap label, .section-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .product-card, .cart-item, .receipt {
+            padding: 16px;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            background: white;
+        }
+
+        .product-card {
+            display: grid;
+            gap: 12px;
+            background: linear-gradient(180deg, #fff, #f8fbff);
+        }
+
+        .tag {
+            justify-self: start;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent-strong);
+            background: var(--accent-soft);
+            padding: 7px 10px;
+            border-radius: 999px;
+        }
+
+        .product-card h3, .item-title { margin: 0; font-weight: 700; }
+        .product-card p, .item-subtitle { margin: 0; color: var(--muted); line-height: 1.6; font-size: 0.92rem; }
+        .price { font-size: 1.2rem; font-weight: 800; }
+
+        .add-btn, .action-btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            transition: transform 0.16s ease;
+        }
+
+        .add-btn, .action-btn.secondary { background: white; color: var(--text); border: 1px solid var(--line); }
+        .action-btn.primary { background: linear-gradient(135deg, var(--accent), #2563eb); color: white; }
+        .add-btn { background: var(--text); color: white; border: 0; }
+        .add-btn:hover, .action-btn:hover, .category-btn:hover, .method-btn:hover { transform: translateY(-1px); }
+
+        .category-btn.active, .method-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .checkout {
+            padding: 20px;
+            display: grid;
+            gap: 16px;
+            align-self: start;
+            position: sticky;
+            top: 18px;
+        }
+
+        .empty-cart {
+            padding: 20px;
+            border-radius: 18px;
+            background: var(--panel-soft);
+            border: 1px dashed var(--line);
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .qty-controls {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .qty-btn {
+            width: 34px;
+            height: 34px;
+            border: 0;
+            background: white;
+            cursor: pointer;
+        }
+
+        .qty-value { min-width: 36px; text-align: center; font-weight: 700; }
+        .remove-btn { border: 0; background: transparent; color: var(--danger); cursor: pointer; font-weight: 700; }
+        .summary-line span:first-child { color: var(--muted); }
+        .summary-line.total { padding-top: 10px; border-top: 1px solid var(--line); font-size: 1.12rem; font-weight: 800; }
+
+        .receipt {
+            border-style: dashed;
+        }
+
+        .receipt-head { text-align: center; margin-bottom: 12px; }
+        .receipt-head strong { display: block; font-size: 1.05rem; }
+        .receipt-items { border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 10px 0; margin: 10px 0; }
+        .receipt-item { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0; font-size: 0.92rem; }
+
+        @media (max-width: 1250px) {
+            .layout { grid-template-columns: 220px 1fr 360px; }
+            .products { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 980px) {
+            .layout { grid-template-columns: 1fr; }
+            .checkout { position: static; }
+            .toolbar, .customer-grid, .inline-grid, .payment-methods { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 680px) {
+            .products { grid-template-columns: 1fr; }
+            .topbar { display: grid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="panel sidebar">
+            <section class="brand">
+                <small>Retail Suite</small>
+                <h1>NovaPOS</h1>
+                <p>Professional point of sale interface for billing, discounts, taxes, and customer checkout.</p>
+            </section>
+
+            <section class="nav-card">
+                <h2>Quick Menu</h2>
+                <div class="nav-list">
+                    <div class="nav-item active">POS Terminal</div>
+                    <div class="nav-item">Inventory</div>
+                    <div class="nav-item">Customers</div>
+                    <div class="nav-item">Sales Reports</div>
+                </div>
+            </section>
+
+            <section class="shift-card">
+                <h2>Shift Overview</h2>
+                <div class="shift-grid">
+                    <div class="stat"><span>Cash Drawer</span><strong id="drawerAmount">$1,240.00</strong></div>
+                    <div class="stat"><span>Orders Today</span><strong id="orderCount">18</strong></div>
+                    <div class="stat"><span>Live Time</span><strong id="liveClock">--:--:--</strong></div>
+                </div>
+            </section>
+        </aside>
+
+        <main class="panel main">
+            <section class="topbar">
+                <div class="title-block">
+                    <h2>Point of Sale Dashboard</h2>
+                    <p>Search products, add to cart, manage discounts, and complete a polished checkout flow.</p>
+                </div>
+                <div class="top-actions">
+                    <div class="pill" id="invoiceNo">Invoice #1001</div>
+                    <div class="pill" id="todayDate">Date</div>
+                </div>
+            </section>
+
+            <section class="toolbar">
+                <div class="search-wrap">
+                    <label for="searchInput">Search Products</label>
+                    <input class="input" id="searchInput" type="text" placeholder="Search by name or category">
+                </div>
+                <div class="customer-wrap">
+                    <label for="customerName">Customer Details</label>
+                    <div class="customer-grid">
+                        <input class="input" id="customerName" type="text" placeholder="Customer name">
+                        <input class="input" id="customerPhone" type="text" placeholder="Phone number">
+                    </div>
+                </div>
+            </section>
+
+            <section class="product-section">
+                <div class="section-label">Product Catalog</div>
+                <div class="category-row" id="categoryRow"></div>
+                <div class="products" id="productsGrid"></div>
+            </section>
+        </main>
+
+        <aside class="panel checkout">
+            <div class="checkout-header">
+                <h2>Current Sale</h2>
+                <button class="action-btn secondary" id="clearCartBtn" type="button">Clear Cart</button>
+            </div>
+
+            <div class="cart-items" id="cartItems"></div>
+
+            <section class="summary-card">
+                <h3>Billing Summary</h3>
+                <div class="inline-grid">
+                    <div>
+                        <label class="section-label" for="discountInput">Discount %</label>
+                        <input class="input" id="discountInput" type="number" min="0" max="100" value="0">
+                    </div>
+                    <div>
+                        <label class="section-label" for="taxInput">Tax %</label>
+                        <input class="input" id="taxInput" type="number" min="0" max="100" value="8">
+                    </div>
+                </div>
+
+                <label class="section-label" for="notesInput">Order Notes</label>
+                <textarea id="notesInput" placeholder="Add delivery note, table number, or special instructions"></textarea>
+
+                <div class="summary-line"><span>Subtotal</span><strong id="subtotalValue">$0.00</strong></div>
+                <div class="summary-line"><span>Discount</span><strong id="discountValue">-$0.00</strong></div>
+                <div class="summary-line"><span>Tax</span><strong id="taxValue">$0.00</strong></div>
+                <div class="summary-line total"><span>Grand Total</span><strong id="totalValue">$0.00</strong></div>
+            </section>
+
+            <section class="payment-card">
+                <h3>Payment</h3>
+                <div class="payment-methods" id="paymentMethods">
+                    <button class="method-btn active" data-method="Cash" type="button">Cash</button>
+                    <button class="method-btn" data-method="Card" type="button">Card</button>
+                    <button class="method-btn" data-method="Wallet" type="button">Wallet</button>
+                </div>
+
+                <div class="inline-grid">
+                    <div>
+                        <label class="section-label" for="receivedInput">Amount Received</label>
+                        <input class="input" id="receivedInput" type="number" min="0" step="0.01" value="0">
+                    </div>
+                    <div>
+                        <label class="section-label" for="cashierInput">Cashier Name</label>
+                        <input class="input" id="cashierInput" type="text" value="Sher Rahman">
+                    </div>
+                </div>
+
+                <div class="summary-line"><span>Change Due</span><strong id="changeValue">$0.00</strong></div>
+                <button class="action-btn primary" id="completeSaleBtn" type="button">Complete Sale</button>
+            </section>
+
+            <section class="receipt-card">
+                <h3>Receipt Preview</h3>
+                <div class="receipt" id="receiptPreview">
+                    <div class="receipt-head">
+                        <strong>NovaPOS</strong>
+                        <span class="muted">Ready for checkout</span>
+                    </div>
+                    <div class="receipt-line"><span>Invoice</span><span id="receiptInvoice">#1001</span></div>
+                    <div class="receipt-line"><span>Customer</span><span id="receiptCustomer">Walk-in</span></div>
+                    <div class="receipt-line"><span>Payment</span><span id="receiptPayment">Cash</span></div>
+                    <div class="receipt-items" id="receiptItems">
+                        <div class="muted">No items selected yet.</div>
+                    </div>
+                    <div class="receipt-total"><span>Total</span><span id="receiptTotal">$0.00</span></div>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Signature Burger", category: "Food", price: 9.99, description: "Grilled beef burger with cheddar and house sauce." },
+            { id: 2, name: "Margherita Pizza", category: "Food", price: 12.5, description: "Stone-baked pizza with basil and mozzarella." },
+            { id: 3, name: "Chicken Wrap", category: "Food", price: 7.75, description: "Tender chicken wrap with crisp vegetables." },
+            { id: 4, name: "Cold Coffee", category: "Drinks", price: 4.25, description: "Creamy iced coffee topped with foam." },
+            { id: 5, name: "Fresh Lime", category: "Drinks", price: 3.1, description: "Refreshing lime drink with mint." },
+            { id: 6, name: "Cheese Cake", category: "Dessert", price: 5.8, description: "Classic creamy cheesecake slice." },
+            { id: 7, name: "Brownie Box", category: "Dessert", price: 6.4, description: "Rich chocolate brownie with fudge topping." },
+            { id: 8, name: "Notebook A5", category: "Stationery", price: 3.5, description: "Premium ruled notebook for office and study." },
+            { id: 9, name: "Gel Pen Pack", category: "Stationery", price: 2.8, description: "Smooth writing pens in assorted colors." }
+        ];
+
+        const categories = ["All", ...new Set(products.map((product) => product.category))];
+        const cart = [];
+        let selectedCategory = "All";
+        let selectedPaymentMethod = "Cash";
+        let invoiceNumber = 1001;
+
+        const categoryRow = document.getElementById("categoryRow");
+        const productsGrid = document.getElementById("productsGrid");
+        const cartItems = document.getElementById("cartItems");
+        const discountInput = document.getElementById("discountInput");
+        const taxInput = document.getElementById("taxInput");
+        const receivedInput = document.getElementById("receivedInput");
+        const notesInput = document.getElementById("notesInput");
+        const searchInput = document.getElementById("searchInput");
+        const customerName = document.getElementById("customerName");
+        const customerPhone = document.getElementById("customerPhone");
+        const cashierInput = document.getElementById("cashierInput");
+        const paymentMethods = document.getElementById("paymentMethods");
+
+        const subtotalValue = document.getElementById("subtotalValue");
+        const discountValue = document.getElementById("discountValue");
+        const taxValue = document.getElementById("taxValue");
+        const totalValue = document.getElementById("totalValue");
+        const changeValue = document.getElementById("changeValue");
+        const liveClock = document.getElementById("liveClock");
+        const todayDate = document.getElementById("todayDate");
+        const invoiceNo = document.getElementById("invoiceNo");
+        const orderCount = document.getElementById("orderCount");
+
+        const receiptInvoice = document.getElementById("receiptInvoice");
+        const receiptCustomer = document.getElementById("receiptCustomer");
+        const receiptPayment = document.getElementById("receiptPayment");
+        const receiptItems = document.getElementById("receiptItems");
+        const receiptTotal = document.getElementById("receiptTotal");
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat("en-US", {
+                style: "currency",
+                currency: "USD"
+            }).format(value);
+        }
+
+        function renderCategories() {
+            categoryRow.innerHTML = "";
+            categories.forEach((category) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = `category-btn${category === selectedCategory ? " active" : ""}`;
+                button.textContent = category;
+                button.addEventListener("click", () => {
+                    selectedCategory = category;
+                    renderCategories();
+                    renderProducts();
+                });
+                categoryRow.appendChild(button);
+            });
+        }
+
+        function renderProducts() {
+            const term = searchInput.value.trim().toLowerCase();
+            const filtered = products.filter((product) => {
+                const matchesCategory = selectedCategory === "All" || product.category === selectedCategory;
+                const matchesSearch =
+                    product.name.toLowerCase().includes(term) ||
+                    product.category.toLowerCase().includes(term);
+                return matchesCategory && matchesSearch;
+            });
+
+            productsGrid.innerHTML = "";
+
+            filtered.forEach((product) => {
+                const card = document.createElement("article");
+                card.className = "product-card";
+                card.innerHTML = `
+                    <span class="tag">${product.category}</span>
+                    <h3>${product.name}</h3>
+                    <p>${product.description}</p>
+                    <div class="product-meta">
+                        <div class="price">${formatCurrency(product.price)}</div>
+                        <button class="add-btn" type="button">Add to Sale</button>
+                    </div>
+                `;
+                card.querySelector(".add-btn").addEventListener("click", () => addToCart(product.id));
+                productsGrid.appendChild(card);
+            });
+
+            if (!filtered.length) {
+                productsGrid.innerHTML = `
+                    <div class="empty-cart" style="grid-column: 1 / -1;">
+                        No products matched your search. Try another keyword or category.
+                    </div>
+                `;
+            }
+        }
+
+        function addToCart(productId) {
+            const existing = cart.find((item) => item.id === productId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                const product = products.find((item) => item.id === productId);
+                cart.push({ ...product, quantity: 1 });
+            }
+            renderCart();
+        }
+
+        function updateQuantity(productId, amount) {
+            const item = cart.find((entry) => entry.id === productId);
+            if (!item) {
+                return;
+            }
+            item.quantity += amount;
+            if (item.quantity <= 0) {
+                const index = cart.findIndex((entry) => entry.id === productId);
+                cart.splice(index, 1);
+            }
+            renderCart();
+        }
+
+        function removeItem(productId) {
+            const index = cart.findIndex((entry) => entry.id === productId);
+            if (index >= 0) {
+                cart.splice(index, 1);
+                renderCart();
+            }
+        }
+
+        function getSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const discountPercent = Math.min(Math.max(Number(discountInput.value) || 0, 0), 100);
+            const taxPercent = Math.min(Math.max(Number(taxInput.value) || 0, 0), 100);
+            const discountAmount = subtotal * (discountPercent / 100);
+            const taxableAmount = subtotal - discountAmount;
+            const taxAmount = taxableAmount * (taxPercent / 100);
+            const total = taxableAmount + taxAmount;
+            const received = Number(receivedInput.value) || 0;
+            const change = received - total;
+            return { subtotal, discountAmount, taxAmount, total, change };
+        }
+
+        function renderReceipt(total) {
+            receiptInvoice.textContent = `#${invoiceNumber}`;
+            receiptCustomer.textContent = customerName.value.trim() || "Walk-in";
+            receiptPayment.textContent = selectedPaymentMethod;
+            receiptTotal.textContent = formatCurrency(total);
+
+            if (!cart.length) {
+                receiptItems.innerHTML = `<div class="muted">No items selected yet.</div>`;
+                return;
+            }
+
+            receiptItems.innerHTML = "";
+            cart.forEach((item) => {
+                const row = document.createElement("div");
+                row.className = "receipt-item";
+                row.innerHTML = `
+                    <span>${item.quantity} x ${item.name}</span>
+                    <span>${formatCurrency(item.quantity * item.price)}</span>
+                `;
+                receiptItems.appendChild(row);
+            });
+
+            if (notesInput.value.trim()) {
+                const note = document.createElement("div");
+                note.className = "receipt-item";
+                note.innerHTML = `<span>Note</span><span>${notesInput.value.trim()}</span>`;
+                receiptItems.appendChild(note);
+            }
+        }
+
+        function renderCart() {
+            cartItems.innerHTML = "";
+
+            if (!cart.length) {
+                cartItems.innerHTML = `<div class="empty-cart">Cart is empty. Add products to begin a new sale.</div>`;
+            } else {
+                cart.forEach((item) => {
+                    const wrapper = document.createElement("div");
+                    wrapper.className = "cart-item";
+                    wrapper.innerHTML = `
+                        <div class="cart-top">
+                            <div>
+                                <div class="item-title">${item.name}</div>
+                                <div class="item-subtitle">${item.category} • ${formatCurrency(item.price)} each</div>
+                            </div>
+                            <button class="remove-btn" type="button">Remove</button>
+                        </div>
+                        <div class="cart-bottom">
+                            <div class="qty-controls">
+                                <button class="qty-btn minus" type="button">-</button>
+                                <div class="qty-value">${item.quantity}</div>
+                                <button class="qty-btn plus" type="button">+</button>
+                            </div>
+                            <strong>${formatCurrency(item.quantity * item.price)}</strong>
+                        </div>
+                    `;
+                    wrapper.querySelector(".minus").addEventListener("click", () => updateQuantity(item.id, -1));
+                    wrapper.querySelector(".plus").addEventListener("click", () => updateQuantity(item.id, 1));
+                    wrapper.querySelector(".remove-btn").addEventListener("click", () => removeItem(item.id));
+                    cartItems.appendChild(wrapper);
+                });
+            }
+
+            const summary = getSummary();
+            subtotalValue.textContent = formatCurrency(summary.subtotal);
+            discountValue.textContent = `-${formatCurrency(summary.discountAmount)}`;
+            taxValue.textContent = formatCurrency(summary.taxAmount);
+            totalValue.textContent = formatCurrency(summary.total);
+            changeValue.textContent = formatCurrency(summary.change > 0 ? summary.change : 0);
+            renderReceipt(summary.total);
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            liveClock.textContent = now.toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            });
+            todayDate.textContent = now.toLocaleDateString("en-US", {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+                year: "numeric"
+            });
+        }
+
+        function completeSale() {
+            const summary = getSummary();
+            if (!cart.length) {
+                alert("Please add at least one product before completing the sale.");
+                return;
+            }
+            if ((Number(receivedInput.value) || 0) < summary.total) {
+                alert("Amount received is less than the grand total.");
+                return;
+            }
+
+            alert(
+                `Sale completed successfully.\nInvoice: #${invoiceNumber}\nCustomer: ${customerName.value.trim() || "Walk-in"}\nTotal: ${formatCurrency(summary.total)}`
+            );
+
+            invoiceNumber += 1;
+            invoiceNo.textContent = `Invoice #${invoiceNumber}`;
+            orderCount.textContent = String(Number(orderCount.textContent) + 1);
+            cart.length = 0;
+            discountInput.value = 0;
+            taxInput.value = 8;
+            receivedInput.value = 0;
+            customerName.value = "";
+            customerPhone.value = "";
+            notesInput.value = "";
+            renderCart();
+        }
+
+        paymentMethods.addEventListener("click", (event) => {
+            const button = event.target.closest(".method-btn");
+            if (!button) {
+                return;
+            }
+            selectedPaymentMethod = button.dataset.method;
+            document.querySelectorAll(".method-btn").forEach((item) => item.classList.remove("active"));
+            button.classList.add("active");
+            renderReceipt(getSummary().total);
+        });
+
+        [discountInput, taxInput, receivedInput, notesInput, customerName, customerPhone].forEach((element) => {
+            element.addEventListener("input", renderCart);
+        });
+
+        searchInput.addEventListener("input", renderProducts);
+        document.getElementById("clearCartBtn").addEventListener("click", () => {
+            cart.length = 0;
+            renderCart();
+        });
+        document.getElementById("completeSaleBtn").addEventListener("click", completeSale);
+
+        renderCategories();
+        renderProducts();
+        renderCart();
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    </script>
+</body>
+</html>
